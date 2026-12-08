@@ -9,7 +9,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 
 import java.io.IOException;
-import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -19,52 +19,69 @@ import java.util.Map;
 @WebServlet("/area-check")
 public class AreaCheckServlet extends HttpServlet {
 
-    @Override
-    protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
-        Point point;
-        long startTime = System.nanoTime();
+    private static final DateTimeFormatter TIME_FORMAT =
+            DateTimeFormatter.ofPattern("HH:mm:ss");
 
+    @Override
+    protected void doGet(HttpServletRequest request, HttpServletResponse response)
+            throws ServletException, IOException {
         if (request.getDispatcherType() != DispatcherType.FORWARD) {
             response.sendError(HttpServletResponse.SC_NOT_FOUND);
             return;
         }
 
+        String[] xValues = request.getParameterValues("x");
+        if (xValues == null || xValues.length == 0) {
+            response.sendError(HttpServletResponse.SC_BAD_REQUEST, "Выберите X");
+            return;
+        }
+
+        boolean fromGraph = "graph".equals(request.getParameter("source"));
+
         Map<String, String> params = new HashMap<>();
-        params.put("x", request.getParameter("x"));
         params.put("y", request.getParameter("y"));
         params.put("r", request.getParameter("r"));
 
+        List<ResultRow> checkedResults = new ArrayList<>();
         try {
-            point = PointValidator.validate(params);
+            for (String xValue : xValues) {
+                long startTime = System.nanoTime();
+                params.put("x", xValue);
+
+                Point point = PointValidator.validate(params, fromGraph);
+                boolean hit = AreaChecker.isHit(point);
+                String executionTime = String.format(
+                        "%.3f мс", (System.nanoTime() - startTime) / 1_000_000.0);
+
+                checkedResults.add(new ResultRow(
+                        point.x().stripTrailingZeros().toPlainString(),
+                        point.y().stripTrailingZeros().toPlainString(),
+                        point.r().stripTrailingZeros().toPlainString(),
+                        hit,
+                        LocalTime.now().format(TIME_FORMAT),
+                        executionTime));
+            }
         } catch (IllegalArgumentException e) {
             response.sendError(HttpServletResponse.SC_BAD_REQUEST, e.getMessage());
             return;
         }
-        boolean hit = AreaChecker.isHit(point);
-
-        String xStr = point.x().toPlainString();
-        String yStr = point.y().toPlainString();
-        String rStr = point.r().toPlainString();
-        String currentTime = LocalDateTime.now().format(DateTimeFormatter.ofPattern("HH:mm:ss"));
-        String executionTime = String.format("%.3f мс", (System.nanoTime() - startTime) / 1_000_000.0);
 
         HttpSession session = request.getSession();
+        synchronized (session) {
+            @SuppressWarnings("unchecked")
+            List<ResultRow> previousResults =
+                    (List<ResultRow>) session.getAttribute("results");
 
-        ResultRow row = new ResultRow(xStr, yStr, rStr, hit, currentTime, executionTime);
+            List<ResultRow> history = new ArrayList<>(checkedResults);
+            if (previousResults != null) {
+                history.addAll(previousResults);
+            }
 
-        @SuppressWarnings("unchecked")
-        List<ResultRow> results = (List<ResultRow>) session.getAttribute("results");
-        if (results == null) {
-            results = new ArrayList<>();
-            session.setAttribute("results", results);
+            session.setAttribute("results", List.copyOf(history));
         }
-        results.add(0, row);
 
-        request.setAttribute("x", xStr);
-        request.setAttribute("y", yStr);
-        request.setAttribute("r", rStr);
-        request.setAttribute("hit", hit);
-
+        request.setAttribute("checkedResults", checkedResults);
+        request.setAttribute("r", checkedResults.get(0).r());
         request.getRequestDispatcher("/WEB-INF/views/result.jsp")
                 .forward(request, response);
     }
