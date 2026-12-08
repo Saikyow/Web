@@ -11,10 +11,12 @@ public final class PointValidator {
     private static final Pattern NUMBER = Pattern.compile("-?\\d+(\\.\\d+)?");
     private static final int MAX_NUMBER_LENGTH = 10;
 
-    private static final BigDecimal R_MIN = dec("2");
-    private static final BigDecimal R_MAX = dec("5");
     private static final List<BigDecimal> ALLOWED_X = List.of(
-            dec("-5"), dec("-4"), dec("-3"), dec("-2"), dec("-1"), dec("0"), dec("1"), dec("2"), dec("3"));
+         dec("-2"), dec("-1.5"), dec("-1"), dec("-0.5"), dec("0"),
+         dec("0.5"), dec("1"), dec("1.5"), dec("2"));
+
+    private static final BigDecimal R_MIN = dec("1");
+    private static final BigDecimal R_MAX = dec("4");
     private static final BigDecimal Y_MIN = dec("-3");
     private static final BigDecimal Y_MAX = dec("5");
 
