@@ -47,137 +47,92 @@ function saveResult(result){
 }
 
 // Отрисовка
-function drawGraph(r){
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-  ctx.fillStyle = "black";
-  ctx.strokeStyle = "black";
-
+function drawGraph(r) {
   const scale = r * unitScale;
+  const half = scale / 2;
 
-  ctx.beginPath();
-  ctx.moveTo(xCenter, 0);
-  ctx.lineTo(xCenter + 10, 10)
-  ctx.moveTo(xCenter, 0);
-  ctx.lineTo(xCenter - 10, 10)
-  ctx.font = "16px sans-serif";
-  ctx.fillText("Y", xCenter + 12, 12)
-  ctx.stroke();
-
-  ctx.fillStyle = "#5c5cce"
-
-  // III четверть: прямоугольник от -R до 0 по X и от -R/2 до 0 по Y
-  ctx.fillRect(xCenter - scale, yCenter, scale, scale / 2);
-
-  // II четверть: треугольник (0,0), (-R/2,0), (0,R/2)
-  ctx.beginPath();
-  ctx.moveTo(xCenter, yCenter);
-  ctx.lineTo(xCenter - scale / 2, yCenter);
-  ctx.lineTo(xCenter, yCenter - scale / 2);
-  ctx.closePath();
-  ctx.fill();
-
-  // IV четверть: четверть круга радиусом R/2 (на canvas ось Y направлена вниз)
-  ctx.beginPath();
-  ctx.moveTo(xCenter, yCenter);
-  ctx.arc(xCenter, yCenter, scale / 2, 0, Math.PI / 2);
-  ctx.closePath();
-  ctx.fill();
-
-
-  ctx.beginPath();
-  ctx.moveTo(0, canvas.height / 2);
-  ctx.lineTo(canvas.width, canvas.height / 2);
-  ctx.stroke();
-
-
-  ctx.beginPath();
-  ctx.moveTo(canvas.width / 2, 0);
-  ctx.lineTo(canvas.width / 2, canvas.height);
-  ctx.stroke();
-
-
-
-  ctx.beginPath();
-  ctx.moveTo(xEnd, yCenter);
-  ctx.lineTo(xEnd - 10, yCenter - 10);
-
-  ctx.fillStyle = "black";
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = "#3296ef";
   ctx.strokeStyle = "black";
 
-  ctx.moveTo(xEnd, yCenter);
-  ctx.lineTo(xEnd - 10, yCenter + 10);
-  ctx.font = "16px sans-serif";
-  ctx.fillText("X", xEnd - 12, yCenter - 12)
 
-  ctx.stroke();
-
-
-
+  // Справа сверху — четверть круга радиуса R/2.
   ctx.beginPath();
-  ctx.moveTo(xCenter + scale / 2, yCenter - 5);
-  ctx.lineTo(xCenter + scale / 2, yCenter + 5);
+  ctx.moveTo(xCenter, yCenter);
+  ctx.arc(xCenter, yCenter, half, -Math.PI / 2, 0);
+  ctx.closePath();
+  ctx.fill();
+
+  // Слева снизу — треугольник с вершинами (−R, 0), (0, 0), (0, −R).
+  ctx.beginPath();
+  ctx.moveTo(xCenter - scale, yCenter);
+  ctx.lineTo(xCenter, yCenter);
+  ctx.lineTo(xCenter, yCenter + scale);
+  ctx.closePath();
+  ctx.fill();
+
+  // Справа снизу — прямоугольник от (0, 0) до (R, −R).
+  ctx.fillRect(xCenter, yCenter, scale, scale);
+
+  // Оси и стрелки.
+  ctx.strokeStyle = "black";
+  ctx.fillStyle = "black";
+  ctx.beginPath();
+
+  ctx.moveTo(0, yCenter);
+  ctx.lineTo(xEnd - 2, yCenter);
+  ctx.moveTo(xEnd - 10, yCenter - 4);
+  ctx.lineTo(xEnd - 2, yCenter);
+  ctx.lineTo(xEnd - 10, yCenter + 4);
+
+  ctx.moveTo(xCenter, canvas.height);
+  ctx.lineTo(xCenter, 2);
+  ctx.moveTo(xCenter - 4, 10);
+  ctx.lineTo(xCenter, 2);
+  ctx.lineTo(xCenter + 4, 10);
+
   ctx.stroke();
 
-  ctx.beginPath();
-  ctx.moveTo(xCenter + scale, yCenter - 5);
-  ctx.lineTo(xCenter + scale, yCenter + 5);
-  ctx.stroke();
-
-  ctx.beginPath();
-  ctx.moveTo(xCenter - scale / 2, yCenter - 5);
-  ctx.lineTo(xCenter - scale / 2, yCenter + 5);
-  ctx.stroke();
-
-  ctx.beginPath();
-  ctx.moveTo(xCenter - scale, yCenter - 5);
-  ctx.lineTo(xCenter - scale, yCenter + 5);
-  ctx.stroke();
-
-  ctx.beginPath();
-  ctx.moveTo(xCenter + 5, yCenter - scale / 2);
-  ctx.lineTo(xCenter - 5, yCenter - scale / 2);
-  ctx.stroke();
-
-  ctx.beginPath();
-  ctx.moveTo(xCenter + 5, yCenter - scale);
-  ctx.lineTo(xCenter - 5, yCenter - scale);
-  ctx.stroke();
-
-  ctx.beginPath();
-  ctx.moveTo(xCenter + 5, yCenter + scale / 2);
-  ctx.lineTo(xCenter - 5, yCenter + scale / 2);
-  ctx.stroke();
-
-  ctx.beginPath();
-  ctx.moveTo(xCenter + 5, yCenter + scale);
-  ctx.lineTo(xCenter - 5, yCenter + scale);
-  ctx.stroke();
+  ctx.font = "14px sans-serif";
+  ctx.fillText("x", xEnd - 12, yCenter - 8);
+  ctx.fillText("y", xCenter + 8, 14);
 
   drawAxisLabels(scale);
 }
 
 function drawAxisLabels(scale) {
-  const X_AXIS_LABEL_OFFSET = 24;
-  const Y_AXIS_LABEL_OFFSET = 22;
-  const labels = [
-    { text: "-R", ratio: -1 },
-    { text: "-R/2", ratio: -0.5 },
-    { text: "R/2", ratio: 0.5 },
-    { text: "R", ratio: 1 }
+  const ticks = [
+    { label: "-R", offset: -scale },
+    { label: "-R/2", offset: -scale / 2 },
+    { label: "R/2", offset: scale / 2 },
+    { label: "R", offset: scale }
   ];
 
   ctx.save();
   ctx.fillStyle = "black";
+  ctx.strokeStyle = "black";
   ctx.font = "12px sans-serif";
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
+  ctx.beginPath();
 
-  labels.forEach(({ text, ratio }) => {
-    ctx.fillText(text, xCenter + ratio * scale, yCenter - ratio * X_AXIS_LABEL_OFFSET);
-    ctx.fillText(text, xCenter - Math.sign(ratio) * Y_AXIS_LABEL_OFFSET, yCenter - ratio * scale);
-  });
+  for (const { label, offset } of ticks) {
+    const x = xCenter + offset;
+    const y = yCenter - offset;
 
+    ctx.moveTo(x, yCenter - 3);
+    ctx.lineTo(x, yCenter + 3);
+    ctx.moveTo(xCenter - 3, y);
+    ctx.lineTo(xCenter + 3, y);
+
+    ctx.textAlign = "center";
+    ctx.textBaseline = "bottom";
+    ctx.fillText(label, x, yCenter - 5);
+
+    ctx.textAlign = "left";
+    ctx.textBaseline = "middle";
+    ctx.fillText(label, xCenter + 6, y);
+  }
+
+  ctx.stroke();
   ctx.restore();
 }
 
@@ -233,10 +188,18 @@ function drawResultPoint(result) {
   drawPoint(pointX, pointY, result.hit);
 }
 
-function drawSavedPoints(currentR){
-  loadSavedResults()
-    .filter(result => Number(result.r) === currentR)
-    .forEach(drawResultPoint);
+function drawSavedPoints(currentR) {
+  for (const row of tableBody.rows) {
+    const [xCell, yCell, rCell, hitCell] = row.cells;
+
+    if (Number(rCell.textContent) === currentR) {
+      drawResultPoint({
+        x: Number(xCell.textContent),
+        y: Number(yCell.textContent),
+        hit: hitCell.textContent.trim() === "Попадание"
+      });
+    }
+  }
 }
 
 function clearResults() {
