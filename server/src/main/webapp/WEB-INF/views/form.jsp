@@ -30,25 +30,18 @@
         action="${pageContext.request.contextPath}/controller"
         method="get">
   <div>
-    <label>X:</label>
-    <input type="radio" id="x-5" value="-5" name="x">
-    <label for="x-5">-5</label>
-    <input type="radio" id="x-4" value="-4" name="x">
-    <label for="x-4">-4</label>
-    <input type="radio" id="x-3" value="-3" name="x">
-    <label for="x-3">-3</label>
-    <input type="radio" id="x-2" value="-2" name="x">
-    <label for="x-2">-2</label>
-    <input type="radio" id="x-1" value="-1" name="x">
-    <label for="x-1">-1</label>
-    <input type="radio" id="x0" value="0" name="x">
-    <label for="x0">0</label>
-    <input type="radio" id="x1" value="1" name="x">
-    <label for="x1">1</label>
-    <input type="radio" id="x2" value="2" name="x">
-    <label for="x2">2</label>
-    <input type="radio" id="x3" value="3" name="x">
-    <label for="x3">3</label>
+    <span>X:</span>
+    <%
+      String[] xOptions = {"-2", "-1.5", "-1", "-0.5", "0", "0.5", "1", "1.5", "2"};
+      for (String xOption : xOptions) {
+    %>
+      <label>
+        <input type="checkbox" name="x" value="<%= xOption %>">
+        <%= xOption %>
+      </label>
+    <%
+      }
+    %>
     <p class="point-form__error" id="xError"></p>
   </div>
   <div class="point-form__field">
@@ -72,7 +65,7 @@
     class="point-form__y"
     maxlength="10"
     value="3"
-    placeholder="(2, 5)">
+    placeholder="(1, 4)">
     <p class="point-form__error" id="rError"></p>
 
   </div>
