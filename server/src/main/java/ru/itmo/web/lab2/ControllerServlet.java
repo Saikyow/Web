@@ -27,6 +27,15 @@ public class ControllerServlet extends HttpServlet {
             request.getRequestDispatcher("/WEB-INF/views/form.jsp")
                     .forward(request, response);
         }
+        
+        if ("true".equals(request.getParameter("clear"))) {
+            var session = request.getSession(false);
+            if (session != null) {
+                session.removeAttribute("results");
+            }
+            response.sendRedirect(request.getContextPath() + "/controller");
+            return;
+        }
     }
 
 

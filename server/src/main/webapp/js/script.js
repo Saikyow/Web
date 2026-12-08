@@ -203,11 +203,9 @@ function drawSavedPoints(currentR) {
 }
 
 function clearResults() {
-  localStorage.removeItem(STORAGE_KEY);
-  tableBody.replaceChildren();
-
-  const r = Number(selectedR.value);
-  drawGraph(r);
+  const url = new URL(form.action);
+  url.searchParams.set("clear", "true");
+  window.location.assign(url);
 }
 
 function smartSelect(event) {
@@ -273,8 +271,8 @@ function validateR(rawR) {
   }
 
   const r = Number(rawR);
-  if (r <= 2 || r >= 5) {
-    return "R должен быть в интервале (2; 5)";
+  if (r <= 1 || r >= 4) {
+    return "R должен быть в интервале (1; 4)";
   }
 
   return null;
@@ -335,5 +333,39 @@ window.addEventListener("resize", resizeCanvas);
 clearResultsButton.addEventListener("click", clearResults);
 document.addEventListener("keydown", smartSelect)
 
+canvas.addEventListener("click", event => {
+  const rawR = selectedR.value.trim().replace(",", ".");
+  const radiusError = validateR(rawR);
+
+  if (radiusError !== null) {
+    rError.textContent = `Невозможно определить координаты. ${radiusError}`;
+    selectedR.focus();
+    return;
+  }
+
+  rError.textContent = "";
+
+  const bounds = canvas.getBoundingClientRect();
+  const pixelX = (event.clientX - bounds.left) * canvas.width / bounds.width;
+  const pixelY = (event.clientY - bounds.top) * canvas.height / bounds.height;
+
+  const x = (pixelX - xCenter) / unitScale;
+  const y = (yCenter - pixelY) / unitScale;
+
+  const url = new URL(form.action);
+  url.searchParams.set("x", x.toFixed(6));
+  url.searchParams.set("y", y.toFixed(6));
+  url.searchParams.set("r", rawR);
+  url.searchParams.set("source", "graph");
+
+  window.location.assign(url);
+});
+
+const returnRadius = new URLSearchParams(window.location.search).get("radius");
+
+if (returnRadius !== null && validateR(returnRadius) === null) {
+  selectedR.value = returnRadius;
+}
+
 resizeCanvas();
-loadResults();
+// loadResults();

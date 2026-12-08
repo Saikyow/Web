@@ -24,19 +24,26 @@ public final class PointValidator {
     }
 
     public static Point validate(Map<String, String> params) {
+        return validate(params, false);
+    }
+
+    public static Point validate(Map<String, String> params, boolean fromGraph) {
         BigDecimal x = parseNumber(params, "x");
         BigDecimal y = parseNumber(params, "y");
         BigDecimal r = parseNumber(params, "r");
 
-        if (!containsValue(ALLOWED_X, x)) {
-            throw new IllegalArgumentException("X должен быть одним из значений: -5, -4, -3, -2, -1, 0, 1, 2, 3");
+        if (!fromGraph) {
+            if (!containsValue(ALLOWED_X, x)) {
+                throw new IllegalArgumentException(
+                        "Допустимые значения X: -2, -1.5, -1, -0.5, 0, 0.5, 1, 1.5, 2");
+            }
+            if (y.compareTo(Y_MIN) <= 0 || y.compareTo(Y_MAX) >= 0) {
+                throw new IllegalArgumentException("Y должен быть в интервале (-3; 5)");
+            }
         }
-        if (y.compareTo(Y_MIN) <= 0 || y.compareTo(Y_MAX) >= 0) {
-            throw new IllegalArgumentException("Y должен быть в интервале (-3; 5)");
-        }
+
         if (r.compareTo(R_MIN) <= 0 || r.compareTo(R_MAX) >= 0) {
-            throw new IllegalArgumentException(
-                    "R должен быть в интервале (2; 5)");
+            throw new IllegalArgumentException("R должен быть в интервале (1; 4)");
         }
 
         return new Point(x, y, r);
