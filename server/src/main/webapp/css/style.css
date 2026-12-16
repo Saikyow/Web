@@ -1,143 +1,94 @@
-#header{
-    font-family: sans-serif;
-    font-size: 18px;
-    color: coral;
-    border: 1px solid black;
-    border-radius: 5px;
-    padding: 6px 8px;
-}
-#header::before {
-    content: "\2603";
-}
-#header span {
-    font-size: 16px;
-}
-#header span{
-    display: block;
-    color: black;
-    font-size: 18px;
-}
 body {
     font-family: sans-serif;
     background-color: wheat;
 }
-input[type="radio"]{
-    display: none;
-}
-input[type="radio"] + label {
-    display: inline-block;
-    width: 36px;
-    height: 36px;
-    line-height: 36px;
-    text-align: center;
-    border: 1px solid #777;
-    border-radius: 6px;
-    cursor: pointer;
-}
-input[type="radio"]:checked + label {
-    background-color: #ddd;
-    font-weight: bold;
-}
-input[name="x"] + label:hover {
-    background-color: #ddd;
-    border-color: black;
-}
-select[name="r"]{
-    padding: 6px 8px;
-    margin: 5px;
-    border: 1px solid #999;
-    border-radius: 5px;
-}
+
 .panel {
     border: 1px solid black;
+    border-radius: 8px;
     padding: 15px;
     margin: 10px 0;
-    border-radius: 8px;
-}
-#pointForm > div {
-    margin-bottom: 10px;
-}
-canvas {
-    width: 60%;
-    max-width: 500px;
-    aspect-ratio: 4/3;
-    display: flex;
-}
-.graph-from-container{
-    display: flex;
-    gap: 20px;
-    align-items: stretch ;
-}
-.graph-panel {
-    flex: 2;
-}
-.form-panel {
-    flex: 1
-}
-.point-form__error {
-    color: red;
-    font-size: 14px;
-    margin: 4px 0 0;
-    min-height: 18px;
-}
-.results__scroll {
-    max-height: 300px;
-    overflow: auto;
-}
-.results__table {
-    width: 100%;
-}
-.results__caption {
-    padding: 10px;
-    font-weight: bold;
-}
-.results__heading, .results__cell {
-    padding: 10px 14px;
-    border-bottom: 1px solid black;
-    text-align: center;
-}
-.results__heading {
-    position: sticky;
-    top: 0;
-    background-color: wheat;
-}
-.results__cell {
-    background-color: white;
-}
-.point-form__field {
-    display: flex;
-    align-items: center;
-    gap: 10px;
 }
 
-.point-form__y::placeholder{
-    color: grey;
-    opacity: 0.7;
-}
-.point-form__submit, .point-form__y, .results__clear {
+.point-form__submit {
     border: 1px solid black;
     border-radius: 6px;
     background: transparent;
     padding: 6px 12px;
     font: inherit;
-}
-.point-form__submit, .results__clear {
     cursor: pointer;
 }
-.point-form__submit:hover, .results__clear:hover {
+
+.point-form__submit:hover {
     background-color: #ddd;
 }
+
+.points-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 480px) minmax(0, 1fr);
+    gap: 20px;
+    align-items: start;
+    margin: 20px 0;
+}
+
+.points-layout #canvas {
+    display: block;
+    width: 100%;
+    height: auto;
+    background: white;
+    border-radius: 8px;
+    cursor: crosshair;
+}
+
+.points-layout #pointForm {
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #777;
+    border-radius: 8px;
+}
+
+.points-layout fieldset {
+    min-width: 0;
+    margin: 0 0 12px;
+}
+
+.points-layout fieldset label {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin: 4px 8px 4px 0;
+}
+
+.points-y {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+#formError {
+    color: #a00000;
+}
+
+.points-history {
+    overflow-x: auto;
+}
+
 .results__table {
     width: 100%;
     border-collapse: collapse;
     text-align: center;
 }
 
+.results__caption {
+    padding: 10px;
+    font-weight: bold;
+}
+
 .results__table th,
 .results__table td {
     padding: 8px 12px;
-    text-align: center;
-    border-right: 1px solid #000;
+    border-right: 1px solid black;
 }
 
 .results__table th:last-child,
@@ -146,5 +97,36 @@ canvas {
 }
 
 .results__table thead tr {
-    border-bottom: 1px solid #000;
+    border-bottom: 1px solid black;
+}
+
+.stats-modal:not([hidden]) {
+    position: fixed;
+    inset: 0;
+    z-index: 10;
+    display: grid;
+    place-items: center;
+    padding: 16px;
+    background: rgb(0 0 0 / 45%);
+}
+
+.stats-modal__content {
+    width: min(100%, 420px);
+    box-sizing: border-box;
+    padding: 20px;
+    border-radius: 8px;
+    background: white;
+}
+
+.stats-modal__content form {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px;
+}
+
+@media (max-width: 760px) {
+    .points-layout {
+        grid-template-columns: minmax(0, 1fr);
+    }
 }

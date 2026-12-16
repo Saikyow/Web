@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Статистика проверок</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<main id="statsPage">
+    <h1>Статистика проверок</h1>
+    <a th:href="@{/points}">Перейти к проверке точек</a>
+
+    <section class="panel" aria-label="Общая статистика">
+        <dl>
+            <dt>Всего точек</dt>
+            <dd th:text="${stats.total()}">0</dd>
+
+            <dt>Попадания</dt>
+            <dd th:text="${stats.hits()}">0</dd>
+
+            <dt>Промахи</dt>
+            <dd th:text="${stats.misses()}">0</dd>
+
+            <dt>Последняя очистка</dt>
+            <dd th:text="${stats.lastClearedAt()}">Ещё не очищали</dd>
+        </dl>
+
+        <button id="openClear" class="point-form__submit" type="button">
+            Очистить состояние
+        </button>
+    </section>
+</main>
+
+<div id="clearModal" class="stats-modal" hidden>
+    <section class="stats-modal__content" role="dialog" aria-modal="true"
+             aria-labelledby="clearTitle" aria-describedby="clearDescription">
+        <h2 id="clearTitle">Очистить состояние?</h2>
+        <p id="clearDescription">История проверок будет очищена во всех сессиях.</p>
+
+        <form th:action="@{/stats/clear}" method="post">
+            <button id="cancelClear" class="point-form__submit" type="button">
+                Отмена
+            </button>
+            <button id="confirmClear" class="point-form__submit" type="submit">
+                Да, очистить
+            </button>
+        </form>
+    </section>
+</div>
+<script th:src="@{/js/statats_script.js}"></script>
+</body>
+</html>

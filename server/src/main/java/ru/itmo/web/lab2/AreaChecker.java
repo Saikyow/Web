@@ -14,22 +14,24 @@ public final class AreaChecker {
         BigDecimal y = point.y();
         BigDecimal r = point.r();
         BigDecimal halfR = r.divide(TWO);
-        BigDecimal negativeR = r.negate();
 
-        boolean inTriangle = x.signum() <= 0
-                && y.signum() <= 0
-                && x.add(y).compareTo(negativeR) >= 0;
+        // Слева сверху: прямоугольник от (−R/2, 0) до (0, R).
+        boolean inRectangle = x.signum() <= 0
+                && x.compareTo(halfR.negate()) >= 0
+                && y.signum() >= 0
+                && y.compareTo(r) <= 0;
 
-        boolean inRectangle = x.signum() >= 0
-                && x.compareTo(r) <= 0
-                && y.signum() <= 0
-                && y.compareTo(negativeR) >= 0;
-
+        // Справа сверху: четверть круга радиуса R.
         boolean inQuarterCircle = x.signum() >= 0
                 && y.signum() >= 0
                 && x.multiply(x).add(y.multiply(y))
-                    .compareTo(halfR.multiply(halfR)) <= 0;
+                .compareTo(r.multiply(r)) <= 0;
 
-        return inTriangle || inRectangle || inQuarterCircle;
+        // Справа снизу: треугольник с границей y = x − R.
+        boolean inTriangle = x.signum() >= 0
+                && y.signum() <= 0
+                && y.compareTo(x.subtract(r)) >= 0;
+
+        return inRectangle || inQuarterCircle || inTriangle;
     }
 }
