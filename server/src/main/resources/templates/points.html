@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Проверка точек</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<h1>Проверка точек</h1>
+<a th:href="@{/}">Вернуться к статистике</a>
+
+<div class="points-layout">
+    <canvas id="canvas" width="480" height="360"
+            aria-label="График области попадания">
+        График области попадания
+    </canvas>
+
+    <form id="graphForm" th:action="@{/points}" method="post" hidden>
+        <input type="hidden" name="x">
+        <input type="hidden" name="y">
+        <input type="hidden" name="r">
+        <input type="hidden" name="source" value="graph">
+    </form>
+
+    <form id="pointForm" th:action="@{/points}" method="post">
+        <fieldset>
+            <legend>X</legend>
+            <label th:each="option : ${xOptions}">
+                <input type="checkbox" name="x" th:value="${option}"
+                       th:checked="${selectedX != null and selectedX.contains(option)}">
+                <span th:text="${option}"></span>
+            </label>
+        </fieldset>
+
+        <div class="points-y">
+            <label for="y">Y</label>
+            <input id="y" name="y" type="text" inputmode="decimal"
+                   maxlength="10" th:value="${enteredY}" placeholder="(-3, 3)">
+        </div>
+
+        <fieldset>
+            <legend>R</legend>
+            <label th:each="option : ${rOptions}">
+                <input type="checkbox" name="r" th:value="${option}"
+                       th:checked="${option == selectedR}">
+                <span th:text="${option}"></span>
+            </label>
+        </fieldset>
+
+        <p id="formError" aria-live="polite" th:text="${error}"></p>
+        <button class="point-form__submit" type="submit">Проверить</button>
+    </form>
+</div>
+
+<div class="points-history">
+    <table id="resultTable" class="results__table">
+        <caption class="results__caption">История проверок</caption>
+        <thead>
+        <tr>
+            <th scope="col">X</th>
+            <th scope="col">Y</th>
+            <th scope="col">R</th>
+            <th scope="col">Результат</th>
+            <th scope="col">Время проверки</th>
+            <th scope="col">Длительность</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="item : ${results}">
+            <td th:text="${item.x()}"></td>
+            <td th:text="${item.y()}"></td>
+            <td th:text="${item.r()}"></td>
+            <td th:text="${item.hit() ? 'Попадание' : 'Промах'}"></td>
+            <td th:text="${item.currentTime()}"></td>
+            <td th:text="${item.executionTime()}"></td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+
+<script th:src="@{/js/script.js}"></script>
+</body>
+</html>
